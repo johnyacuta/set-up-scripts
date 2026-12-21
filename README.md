@@ -98,3 +98,15 @@ Use `kx` for `kubectx` (install `kubectx` separately if needed):
 kx
 kx my-context
 ```
+
+## Testing
+
+From macOS Terminal or Windows Git Bash, run
+
+`sh
+sh test-setup.sh
+``r
+
+The tests use temporary home directories to check both OS selections, repeated
+runs, existing aliases, older managed blocks, and malformed blocks. They do
+not change your real shell profiles. A successful run ends with "All tests passed."
