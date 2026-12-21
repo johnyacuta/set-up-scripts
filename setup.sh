@@ -5,7 +5,7 @@ usage() {
     cat <<'EOF'
 Usage: setup.sh [--os macos|windows]
 
-Install the gscb, gacp, and k shell shortcuts in the selected shell profile.
+Install the gscb, gacp, k, and kx shell shortcuts in the selected shell profile.
 If --os is omitted, the operating system is detected where possible; otherwise
 an interactive selection is offered.
 EOF
@@ -148,8 +148,9 @@ install_profile() {
     install_gscb=1
     install_gacp=1
     install_k=1
+    install_kx=1
 
-    for shortcut in gscb gacp k; do
+    for shortcut in gscb gacp k kx; do
         case "$shortcut" in
             gscb)
                 if grep -Eq '^[[:space:]]*(function[[:space:]]+)?gscb[[:space:]]*(\(\))?[[:space:]]*\{' "$filtered_file"; then
@@ -166,16 +167,22 @@ install_profile() {
                     install_k=0
                 fi
                 ;;
+            kx)
+                if grep -Eq '^[[:space:]]*alias[[:space:]]+kx=' "$filtered_file"; then
+                    install_kx=0
+                fi
+                ;;
         esac
 
         case "$shortcut" in
             gscb) [ "$install_gscb" -eq 1 ] && printf 'Installing gscb in %s\n' "$config_file" || printf 'Skipping gscb; already configured in %s\n' "$config_file" ;;
             gacp) [ "$install_gacp" -eq 1 ] && printf 'Installing gacp in %s\n' "$config_file" || printf 'Skipping gacp; already configured in %s\n' "$config_file" ;;
             k) [ "$install_k" -eq 1 ] && printf 'Installing k=kubectl in %s\n' "$config_file" || printf 'Skipping k; already configured in %s\n' "$config_file" ;;
+            kx) [ "$install_kx" -eq 1 ] && printf 'Installing kx=kubectx in %s\n' "$config_file" || printf 'Skipping kx; already configured in %s\n' "$config_file" ;;
         esac
     done
 
-    if [ "$install_gscb" -eq 0 ] && [ "$install_gacp" -eq 0 ] && [ "$install_k" -eq 0 ] && ! grep -Eq '^# >>> setup-scripts (gscb|gacp|kubernetes|shortcuts) >>>$' "$config_file"; then
+    if [ "$install_gscb" -eq 0 ] && [ "$install_gacp" -eq 0 ] && [ "$install_k" -eq 0 ] && [ "$install_kx" -eq 0 ] && ! grep -Eq '^# >>> setup-scripts (gscb|gacp|kubernetes|shortcuts) >>>$' "$config_file"; then
         cleanup
         tmp_file=
         filtered_file=
@@ -183,7 +190,7 @@ install_profile() {
         return 0
     fi
 
-    if [ "$install_gscb" -eq 1 ] || [ "$install_gacp" -eq 1 ] || [ "$install_k" -eq 1 ]; then
+    if [ "$install_gscb" -eq 1 ] || [ "$install_gacp" -eq 1 ] || [ "$install_k" -eq 1 ] || [ "$install_kx" -eq 1 ]; then
         if [ -s "$tmp_file" ] && [ -n "$(tail -n 1 "$tmp_file")" ]; then
             printf '\n' >> "$tmp_file"
         fi
@@ -221,6 +228,10 @@ EOF
             printf '%s\n' 'alias k=kubectl' >> "$tmp_file"
         fi
 
+        if [ "$install_kx" -eq 1 ]; then
+            printf '%s\n' 'alias kx=kubectx' >> "$tmp_file"
+        fi
+
         printf '%s\n' '# <<< setup-scripts shortcuts <<<' >> "$tmp_file"
     fi
 
@@ -251,4 +262,4 @@ case "$selected_os" in
         ;;
 esac
 
-printf '%s\n' 'Open a new terminal or reload the profile. Shortcuts: gscb <branch-name> [repository-path], gacp "<commit-message>", and k <kubectl-arguments>.'
+printf '%s\n' 'Open a new terminal or reload the profile. Shortcuts: gscb <branch-name> [repository-path], gacp "<commit-message>", k <kubectl-arguments>, and kx [context-name].'

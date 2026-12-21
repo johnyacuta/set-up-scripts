@@ -6,6 +6,7 @@ Use one setup script to add convenient command-line shortcuts to your shell:
   upstream tracking.
 - `gacp` stages changes, commits them, and pushes the commit.
 - `k` is a shorthand alias for the Kubernetes CLI, `kubectl`.
+- `kx` is a shorthand alias for `kubectx`, which lists or switches Kubernetes contexts.
 
 ## Supported shells
 
@@ -19,7 +20,7 @@ directly.
 
 ## Setup
 
-Run the setup script from this directory to install all three shortcuts:
+Run the setup script from this directory to install all four shortcuts:
 
 ```sh
 # macOS
@@ -89,4 +90,11 @@ Use `k` anywhere you would use `kubectl`:
 ```sh
 k get pods
 k describe deployment my-deployment
+```
+
+Use `kx` for `kubectx` (install `kubectx` separately if needed):
+
+```sh
+kx
+kx my-context
 ```
