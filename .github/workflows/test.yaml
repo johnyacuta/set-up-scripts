@@ -1,0 +1,15 @@
+name: Test setup script
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Run setup tests
+        run: sh test-setup.sh
